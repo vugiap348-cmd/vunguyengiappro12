@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề Số 12 – Lịch Sử THPT</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --bg2: #eee8d8;
+    --ink: #1a1208;
+    --ink2: #3d2f1a;
+    --ink3: #6b5540;
+    --accent: #8b1a1a;
+    --accent2: #c0392b;
+    --gold: #b8860b;
+    --green: #1a6b3a;
+    --red: #8b1a1a;
+    --blue: #1a3a6b;
+    --border: #c8b89a;
+    --shadow: rgba(26,18,8,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(184,134,11,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(139,26,26,0.05) 0%, transparent 50%);
+  }
+
+  /* ── TIMER BAR ── */
+  #timer-bar {
+    position: fixed; top:0; left:0; right:0; z-index:999;
+    background: var(--ink); color:#f5f0e8;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px; height:54px;
+    box-shadow: 0 2px 12px var(--shadow);
+  }
+  #timer-bar .title-bar {
+    font-family:'Merriweather',serif; font-weight:900; font-size:13px;
+    letter-spacing:.12em; text-transform:uppercase; color:#d4c4a0;
+  }
+  #timer-display {
+    font-family:'Merriweather',serif; font-size:22px; font-weight:900;
+    letter-spacing:.08em; color:#f5f0e8; transition:color .3s;
+  }
+  #timer-display.warning { color:#e74c3c; animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.6} }
+  #timer-bar .progress-wrap { position:absolute; bottom:0;left:0;right:0; height:3px; background:rgba(255,255,255,.1); }
+  #timer-progress { height:100%; background:linear-gradient(90deg,#b8860b,#e74c3c); transition:width 1s linear; }
+
+  /* ── WRAPPER ── */
+  .wrapper { max-width:860px; margin:0 auto; padding:80px 24px 60px; }
+
+  /* ── HEADER ── */
+  .exam-header { text-align:center; padding:40px 0 32px; border-bottom:3px double var(--border); margin-bottom:36px; }
+  .exam-header .label { font-size:11px; letter-spacing:.25em; text-transform:uppercase; color:var(--ink3); font-weight:600; margin-bottom:8px; }
+  .exam-header h1 { font-family:'Merriweather',serif; font-size:28px; font-weight:900; color:var(--accent); margin-bottom:6px; line-height:1.2; }
+  .exam-header .sub { font-size:13px; color:var(--ink3); font-style:italic; }
+  .exam-header .stats { display:flex; justify-content:center; gap:24px; margin-top:16px; flex-wrap:wrap; }
+  .exam-header .stat { background:var(--ink); color:#d4c4a0; padding:5px 14px; border-radius:2px; font-size:11px; letter-spacing:.1em; font-weight:700; text-transform:uppercase; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family:'Merriweather',serif; font-size:13px; font-weight:700; color:var(--accent);
+    text-transform:uppercase; letter-spacing:.08em; padding:14px 18px;
+    background:linear-gradient(135deg,rgba(139,26,26,.06),transparent);
+    border-left:4px solid var(--accent); border-radius:0 4px 4px 0; margin-bottom:24px; line-height:1.5;
+  }
+
+  /* ── QUESTION BLOCK ── */
+  .question-block {
+    margin-bottom:28px; padding:22px 24px; background:white;
+    border-radius:4px; border:1px solid var(--border);
+    box-shadow:0 1px 6px var(--shadow); transition:box-shadow .2s;
+  }
+  .question-block:hover { box-shadow:0 3px 14px var(--shadow); }
+  .question-block.answered { border-color:var(--gold); }
+  .question-text {
+    font-family:'Merriweather',serif; font-size:15px; font-weight:400;
+    line-height:1.7; color:var(--ink); margin-bottom:18px;
+    padding-bottom:14px; border-bottom:1px solid var(--bg2);
+  }
+  .question-text .qnum { font-weight:900; color:var(--accent); margin-right:4px; }
+
+  /* ── PASSAGE BLOCK ── */
+  .passage-block {
+    background:var(--bg2); border-left:4px solid var(--gold);
+    padding:16px 20px; margin:14px 0; border-radius:0 4px 4px 0;
+    font-family:'Merriweather',serif; font-size:13.5px; line-height:1.85;
+    color:var(--ink2); white-space:pre-wrap;
+  }
+  .passage-source { font-size:11.5px; color:var(--ink3); margin-top:10px; font-style:normal; font-family:'Source Sans 3',sans-serif; }
+
+  /* ── TABLE ── */
+  .info-table { width:100%; border-collapse:collapse; margin:12px 0 16px; font-size:13.5px; }
+  .info-table th { background:var(--ink); color:#d4c4a0; padding:8px 12px; font-family:'Merriweather',serif; font-weight:700; text-align:left; font-size:12px; letter-spacing:.05em; }
+  .info-table td { padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.5; }
+  .info-table tr:nth-child(even) td { background:var(--bg); }
+
+  /* ── CHOICES ── */
+  .choices { display:flex; flex-direction:column; gap:10px; }
+  .choice-label {
+    display:flex; align-items:flex-start; gap:12px; padding:11px 14px;
+    border:1.5px solid var(--border); border-radius:3px; cursor:pointer;
+    transition:all .18s; font-size:14.5px; line-height:1.5; color:var(--ink2);
+  }
+  .choice-label:hover { border-color:var(--gold); background:rgba(184,134,11,.04); }
+  .choice-label input[type=radio] { display:none; }
+  .choice-letter {
+    min-width:26px; height:26px; border-radius:50%; background:var(--bg2);
+    border:2px solid var(--border); display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:12px; color:var(--ink3); flex-shrink:0;
+    transition:all .18s; font-family:'Merriweather',serif;
+  }
+  .choice-label.selected { border-color:var(--blue); background:rgba(26,58,107,.05); }
+  .choice-label.selected .choice-letter { background:var(--blue); color:white; border-color:var(--blue); }
+  .choice-label.correct { border-color:var(--green)!important; background:rgba(26,107,58,.08)!important; }
+  .choice-label.correct .choice-letter { background:var(--green)!important; color:white!important; border-color:var(--green)!important; }
+  .choice-label.wrong { border-color:var(--red)!important; background:rgba(139,26,26,.07)!important; }
+  .choice-label.wrong .choice-letter { background:var(--red)!important; color:white!important; border-color:var(--red)!important; }
+  .choice-label.show-correct { border-color:var(--green)!important; background:rgba(26,107,58,.08)!important; }
+  .choice-label.show-correct .choice-letter { background:var(--green)!important; color:white!important; border-color:var(--green)!important; }
+
+  /* ── TF ── */
+  .tf-grid { display:flex; flex-direction:column; gap:12px; margin-top:4px; }
+  .tf-row {
+    display:flex; align-items:flex-start; gap:14px; padding:12px 14px;
+    border:1.5px solid var(--border); border-radius:3px; background:white;
+    font-size:14px; line-height:1.6;
+  }
+  .tf-row .tf-label { font-weight:700; color:var(--accent); font-size:14px; min-width:20px; font-family:'Merriweather',serif; }
+  .tf-row .tf-text { flex:1; color:var(--ink2); }
+  .tf-buttons { display:flex; gap:8px; flex-shrink:0; }
+  .tf-btn {
+    padding:5px 14px; border:2px solid var(--border); border-radius:3px;
+    cursor:pointer; font-weight:700; font-size:12px; letter-spacing:.05em;
+    transition:all .15s; background:white; color:var(--ink3);
+    font-family:'Source Sans 3',sans-serif;
+  }
+  .tf-btn:hover { border-color:var(--gold); }
+  .tf-btn.sel-T { background:var(--green); color:white; border-color:var(--green); }
+  .tf-btn.sel-F { background:var(--red); color:white; border-color:var(--red); }
+  .tf-btn.ok-T,.tf-btn.ok-F { background:var(--green)!important; color:white!important; border-color:var(--green)!important; }
+  .tf-btn.err-T,.tf-btn.err-F { background:var(--red)!important; color:white!important; border-color:var(--red)!important; }
+
+  /* ── STATUS / REVEAL ── */
+  .q-status { display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--ink3); font-weight:600; letter-spacing:.05em; text-transform:uppercase; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); }
+  .q-dot { width:10px; height:10px; border-radius:50%; background:var(--border); transition:background .2s; }
+  .q-dot.done { background:var(--green); }
+  .answer-reveal { display:none; margin-top:14px; padding:10px 14px; border-left:3px solid var(--green); border-radius:0 3px 3px 0; font-size:13px; color:var(--green); font-weight:600; background:rgba(26,107,58,.07); }
+  .answer-reveal.fail { border-color:var(--red); color:var(--red); background:rgba(139,26,26,.07); }
+  .tf-reveal { display:none; margin-top:6px; padding:6px 12px; border-radius:3px; font-size:12px; border-left:3px solid; }
+  .tf-reveal.ok { border-color:var(--green); color:var(--green); background:rgba(26,107,58,.07); }
+  .tf-reveal.fail { border-color:var(--red); color:var(--red); background:rgba(139,26,26,.07); }
+
+  /* ── SUBMIT ZONE ── */
+  .submit-zone { display:flex; justify-content:center; margin:40px 0; gap:16px; flex-wrap:wrap; }
+  .btn-submit {
+    font-family:'Merriweather',serif; font-size:15px; font-weight:900; letter-spacing:.12em;
+    text-transform:uppercase; padding:16px 40px; background:var(--accent); color:white;
+    border:none; cursor:pointer; border-radius:3px;
+    box-shadow:0 4px 16px rgba(139,26,26,.35); transition:all .2s;
+  }
+  .btn-submit:hover { background:var(--accent2); transform:translateY(-1px); }
+  .btn-retry {
+    font-family:'Merriweather',serif; font-size:14px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; padding:16px 32px; background:white; color:var(--ink);
+    border:2px solid var(--border); cursor:pointer; border-radius:3px; transition:all .2s; display:none;
+  }
+  .btn-retry:hover { border-color:var(--gold); }
+
+  /* ── SCORE PANEL ── */
+  #score-panel { display:none; margin:0 auto 40px; max-width:700px; background:white; border:2px solid var(--border); border-radius:6px; overflow:hidden; box-shadow:0 4px 24px var(--shadow); }
+  .score-header { background:var(--ink); color:#d4c4a0; padding:24px 30px; text-align:center; }
+  .score-header h2 { font-family:'Merriweather',serif; font-size:22px; font-weight:900; margin-bottom:4px; color:white; }
+  .score-header .grade-label { font-size:13px; letter-spacing:.15em; text-transform:uppercase; color:#b8a07a; }
+  .score-body { padding:28px 30px; }
+  .score-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; margin-bottom:24px; }
+  .score-card { text-align:center; padding:16px; border:1px solid var(--border); border-radius:4px; background:var(--bg); }
+  .score-card .val { font-family:'Merriweather',serif; font-size:28px; font-weight:900; color:var(--accent); display:block; margin-bottom:4px; }
+  .score-card .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink3); font-weight:600; }
+  .grade-bar-wrap { margin-top:8px; }
+  .grade-bar-bg { height:10px; background:var(--bg2); border-radius:5px; overflow:hidden; margin-top:8px; }
+  .grade-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); border-radius:5px; transition:width 1s ease; }
+  .score-msg { text-align:center; font-family:'Merriweather',serif; font-size:16px; font-weight:700; padding:12px; border-radius:4px; margin-top:12px; }
+  .score-msg.excellent { background:rgba(26,107,58,.08); color:var(--green); }
+  .score-msg.good { background:rgba(184,134,11,.08); color:var(--gold); }
+  .score-msg.average { background:rgba(139,26,26,.06); color:var(--red); }
+
+  /* ── MODAL ── */
+  #confirm-modal { display:none; position:fixed; inset:0; background:rgba(26,18,8,.7); z-index:9999; align-items:center; justify-content:center; }
+  #confirm-modal.show { display:flex; }
+  .modal-box { background:white; border-radius:6px; padding:36px 40px; max-width:420px; width:90%; text-align:center; box-shadow:0 8px 40px rgba(0,0,0,.3); }
+  .modal-box h3 { font-family:'Merriweather',serif; font-size:20px; font-weight:900; color:var(--accent); margin-bottom:10px; }
+  .modal-box p { font-size:14px; color:var(--ink2); line-height:1.6; margin-bottom:24px; }
+  .modal-btns { display:flex; gap:12px; justify-content:center; }
+  .modal-btns button { padding:11px 28px; border-radius:3px; font-weight:700; font-size:13px; cursor:pointer; letter-spacing:.05em; border:2px solid transparent; transition:all .15s; }
+  .btn-yes { background:var(--accent); color:white; border-color:var(--accent); }
+  .btn-yes:hover { background:var(--accent2); }
+  .btn-no { background:white; color:var(--ink); border-color:var(--border); }
+  .btn-no:hover { border-color:var(--gold); }
+
+  @media(max-width:600px){
+    .wrapper{padding:74px 14px 50px;}
+    .question-block{padding:16px 14px;}
+    .choice-label{font-size:13.5px;}
+    .exam-header h1{font-size:21px;}
+    .tf-row{flex-wrap:wrap;}
+    .tf-buttons{margin-left:34px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- TIMER BAR -->
+<div id="timer-bar">
+  <span class="title-bar">⏱ Đề Số 12 – Lịch Sử</span>
+  <span id="timer-display">45:00</span>
+  <span style="font-size:11px;color:#b8a07a;letter-spacing:.08em;">ĐÃ TRẢ LỜI: <span id="answered-count">0</span>/28</span>
+  <div class="progress-wrap"><div id="timer-progress" style="width:100%"></div></div>
+</div>
+
+<!-- MODAL -->
+<div id="confirm-modal">
+  <div class="modal-box">
+    <h3>Xác nhận nộp bài</h3>
+    <p id="modal-msg">Bạn có chắc muốn nộp bài?</p>
+    <div class="modal-btns">
+      <button class="btn-yes" onclick="confirmSubmit()">Nộp bài ngay</button>
+      <button class="btn-no" onclick="closeModal()">Tiếp tục làm</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+
+  <div class="exam-header">
+    <div class="label">Kiểm tra Lịch Sử · THPT</div>
+    <h1>ĐỀ KIỂM TRA SỐ 12</h1>
+    <div class="sub">Môn: Lịch Sử &nbsp;|&nbsp; Thời gian: 45 phút</div>
+    <div class="stats">
+      <span class="stat">Phần I: 24 câu · 0.25đ/câu</span>
+      <span class="stat">Phần II: 4 câu · tối đa 1đ/câu</span>
+      <span class="stat">Tổng: 10 điểm</span>
+    </div>
+  </div>
+
+  <div class="section-title">PHẦN I: Thí sinh trả lời câu hỏi từ 1 đến 24. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</div>
+  <div id="part1-container"></div>
+
+  <div class="section-title" style="margin-top:36px;">PHẦN II: Thí sinh trả lời câu hỏi từ 1 đến 4. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</div>
+  <div id="part2-container"></div>
+
+  <div class="submit-zone">
+    <button class="btn-submit" id="btn-submit" onclick="handleSubmitClick()">NỘP BÀI</button>
+    <button class="btn-retry" id="btn-retry" onclick="retryExam()">LÀM LẠI</button>
+  </div>
+
+  <div id="score-panel">
+    <div class="score-header">
+      <h2>KẾT QUẢ BÀI KIỂM TRA</h2>
+      <div class="grade-label">Đề Số 12 · Lịch Sử THPT</div>
+    </div>
+    <div class="score-body">
+      <div class="score-grid">
+        <div class="score-card"><span class="val" id="sc-total">0</span><span class="lbl">Tổng điểm (/ 10)</span></div>
+        <div class="score-card"><span class="val" id="sc-p1">0</span><span class="lbl">Phần I đúng (/ 24)</span></div>
+        <div class="score-card"><span class="val" id="sc-p2">0</span><span class="lbl">Điểm Phần II (/ 4)</span></div>
+        <div class="score-card"><span class="val" id="sc-pct">0%</span><span class="lbl">Tỉ lệ hoàn thành</span></div>
+      </div>
+      <div class="grade-bar-wrap">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)">Điểm số</div>
+        <div class="grade-bar-bg"><div class="grade-bar-fill" id="grade-bar" style="width:0%"></div></div>
+      </div>
+      <div class="score-msg" id="score-msg"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA – PHẦN I
+// ═══════════════════════════════════════════════════════
+const PART1 = [
+  { q:"Nội dung nào sau đây là thành tựu nổi bật của Trung Quốc về kinh tế sau 20 năm (1978 – 1998) thực hiện đường lối cải cách – mở cửa?", opts:["Trở thành ủy viên thường trực Hội đồng Bảo an.","Trở thành một trong ba trung tâm kinh tế - tài chính.","Trở thành nền kinh tế đứng thứ hai thế giới sau Mỹ.","Tổng mức GDP vượt qua ngưỡng 1000 tỷ USD."], ans:3 },
+  { q:"Một trong những điểm khác biệt giữa cách mạng tháng Hai năm 1917 ở Nga với các cuộc cách mạng trước đó ở Âu - Mĩ cuối thế kỷ XIX là về", opts:["nhiệm vụ cách mạng.","lực lượng tham gia.","lãnh đạo cách mạng.","đối tượng cách mạng."], ans:2 },
+  { q:"Nhà Hán đã đặt ra chức quan nào sau đây để cai trị người Việt trong thời Bắc thuộc?", opts:["Thái thú.","Tổng đốc.","Tư đồ.","Giám quan."], ans:0 },
+  { q:"Trong lịch sử dân tộc Việt Nam thời Bắc thuộc, thuật ngữ \"khởi nghĩa\" được hiểu là", opts:["cuộc đấu tranh giành lại độc lập, tự chủ.","phong trào đấu tranh của nông dân nghèo.","phong trào đấu tranh của thợ thủ công.","đấu tranh bảo vệ nền độc lập, chủ quyền."], ans:0 },
+  { q:"Nội dung nào sau đây là biểu hiện của xu thế toàn cầu hoá?", opts:["Sự gia tăng của thương mại thế giới.","Mâu thuẫn giữa hai siêu cường Xô, Mỹ.","Xu thế hoà hoãn Đông, Tây thế kỷ XX.","Thế giới đã chia thành hai cực, hai phe."], ans:0 },
+  { q:"Nội dung nào sau đây không phản ánh xu thế phát triển của thế giới sau Chiến tranh lạnh?", opts:["Một trật tự thế giới mới đang hình thành theo hướng đa cực.","Các nước điều chỉnh chiến lược tập trung phát triển kinh tế.","Các cuộc xung đột quân sự vẫn diễn ra ở một số khu vực.","Mĩ đang thực hiện âm mưu thiết lập trật tự thế giới đa cực."], ans:3 },
+  { q:"Trước các xu thế phát triển của kinh tế thế giới kể từ sau Chiến tranh lạnh, thách thức mà các nước đang phát triển hiện nay phải đối mặt là", opts:["xuất hiện \"chủ nghĩa khủng bố\" với những nguy cơ khó lường.","thiếu bình đẳng trong cạnh tranh với quan hệ kinh tế quốc tế.","tình trạng ô nhiễm môi trường và biến đổi của khí hậu trái đất.","nguy cơ cạn kiệt dần của các nguồn tài nguyên thiên nhiên."], ans:1 },
+  { q:"Nội dung nào sau đây là những việc mà Cộng đồng ASEAN cần thực hiện để đạt được những mục tiêu đề ra?", opts:["Xóa bỏ đi những hiềm nguy, cân bằng lợi ích giữa các thành viên.","Quá trình liên kết cần sâu rộng hơn nữa nhất là an ninh và quân sự.","Tiến hành quá trình nhất thể hóa theo mô hình của các nước châu Âu.","Đồng nhất thể chế chính trị giữa các nước thành viên của ASEAN."], ans:0 },
+  { q:"Từ năm 1976 đến năm 1999, tổ chức Hiệp hội các quốc gia Đông Nam Á (ASEAN) có hoạt động nào sau đây?", opts:["Kết nạp 11 nước Đông Nam Á làm thành viên.","Thành lập diễn đàn khu vực ASEAN (ARF).","Hiến chương ASEAN bắt đầu có hiệu lực.","Thành lập Cộng đồng kinh tế, chính trị ASEAN."], ans:1 },
+  { q:"Nội dung nào sau đây phản ánh đúng đặc điểm mối quan hệ giữa Việt Nam và ASEAN từ năm 1979 đến 1989?", opts:["Đồng minh.","Chân thành.","Căng thẳng.","Hòa bình."], ans:2 },
+  { q:"Theo những quy định tại Hội nghị Pốt-xđam việc giải giáp quân Nhật ở Đông Dương từ vỹ tuyến 16 trở vào Nam được giao cho quân đội", opts:["Anh.","Pháp.","Đức.","Mỹ."], ans:0 },
+  { q:"Thời cơ của Tổng khởi nghĩa tháng Tám được xác định trong khoảng thời gian nào sau đây?", opts:["Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.","Mỹ tuyên chiến với Nhật đến trước khi quân Đồng minh vào Đông Dương.","Nhật đảo chính Pháp đến trước khi quân Đồng minh vào Đông Dương.","Nhật đầu hàng Đồng minh đến trước khi quân Đồng minh vào Đông Dương."], ans:3 },
+  { q:"Sau Đại thắng mùa xuân 1975, quần đảo Trường Sa do quốc gia nào sau đây quản lý?", opts:["Việt Nam.","Trung Quốc.","Liên Xô.","Triều Tiên."], ans:0 },
+  { q:"Một trong những âm mưu của Mỹ khi tiến hành chiến tranh phá miền Bắc lần thứ nhất từ 1965-1968 là", opts:["buộc quân dân miền Bắc đầu hàng không điều kiện.","khống chế, hủy diệt đường Hồ Chí Minh trên biển.","phá hoại tiềm lực kinh tế, quốc phòng của miền Bắc.","buộc Việt Nam ký hiệp định theo hướng có lợi cho Mỹ."], ans:2 },
+  { q:"Trong thời gian hoạt động ở Trung Quốc (1924-1927) Nguyễn Ái Quốc đã mở nhiều lớp bồi dưỡng cán bộ cách mạng nhằm mục đích nào sau đây?", opts:["Nhanh chóng thành lập Đảng Cộng sản ở Việt Nam.","Đào tạo lớp cán bộ cách mạng cốt cán và kiên trung.","Thúc đẩy cuộc khởi nghĩa vũ trang giành chính quyền.","Tạo điều kiện cho sự ra đời của các tổ chức yêu nước."], ans:1 },
+  { q:"Công cuộc Đổi mới ở Việt Nam được tiến hành từ năm 1986 xuất phát từ yêu cầu nào sau đây?", opts:["Sự sống còn của sự nghiệp xây dựng chủ nghĩa xã hội.","Đưa đất nước thoát khỏi tình trạng khủng hoảng chính trị.","Để cạnh tranh với các cường quốc kinh tế trên thế giới.","Đưa Việt Nam trở thành cường quốc công nghệ phần mềm."], ans:0 },
+  { q:"Nội dung nào không phản ánh đúng nội dung đổi mới về chính trị của Đảng được xác định tại Đại hội đại biểu toàn quốc lần thứ VI của Đảng Cộng sản Việt Nam (12/1986)?", opts:["Xây dựng Nhà nước của dân, do dân, vì dân.","Xây dựng nền dân chủ xã hội chủ nghĩa.","Thực hiện chính sách đại đoàn kết dân tộc.","Phát huy nền dân chủ, thực hiện đa đảng."], ans:3 },
+  { q:"Sau năm 1975, thành phố nào sau đây được đổi tên là Thành phố Hồ Chí Minh", opts:["Sài Gòn – Gia Định.","Hà – Nam – Ninh.","Quảng Đà.","Hải Phòng."], ans:0 },
+  { q:"Tư tưởng cốt lõi của Cương lĩnh chính trị tháng 2 năm 1930 là", opts:["độc lập dân tộc.","độc lập, tự do.","dân sinh, dân chủ.","cơm áo, hòa bình."], ans:1 },
+  { q:"Hiệp định Sơ bộ (6-3-1946), Pháp đã công nhận Việt Nam là quốc gia", opts:["độc lập.","tự do.","dân chủ.","dân quyền."], ans:1 },
+  { q:"Nội dung nào sau đây là điểm giống nhau cơ bản giữa Hiệp định Giơnevơ (1954) và Hiệp định Pari (1973)?", opts:["Đều buộc các nước đế quốc chấm dứt chiến tranh xâm lược và rút hết quân về nước.","Là văn bản pháp lí quốc tế ghi nhận các quyền tự do cơ bản của nhân dân Việt Nam.","Các bên thừa nhận trên thực tế miền Nam Việt Nam có hai chính quyền, hai quân đội.","Thỏa thuận các bên ngừng bắn thực hiện chuyển quân, tập kết, chuyển giao khu vực."], ans:0 },
+  { q:"Nhận định nào dưới đây về việc Đảng và Nhà nước Việt Nam tiến hành công cuộc đổi mới đất nước từ cuối năm 1986 là đúng nhất?", opts:["Để khắc phục sai lầm, đưa đất nước vượt qua khủng hoảng chính trị.","Tính chất công cuộc đổi mới ở Việt Nam từ 1986 là từ trên xuống.","Đổi mới để tiếp tục phát triển, vươn lên theo kịp xu thế toàn cầu hóa.","Đổi mới là vấn đề cấp bách và phù hợp với xu thế chung của thời đại."], ans:3 },
+  { q:"Một trong những bài học kinh nghiệm được rút ra từ thắng lợi của Cách mạng tháng Tám năm 1945 và hai cuộc kháng chiến chống ngoại xâm (1945 – 1975) để vận dụng vào sự nghiệp xây dựng và bảo vệ Tổ quốc Việt Nam hiện nay là", opts:["xây dựng lực lượng vũ trang ba thứ quân là nhiệm vụ lớn.","tăng cường liên minh chiến đấu giữa ba nước Đông Dương.","kết hợp giữa sức mạnh dân tộc với sức mạnh của thời đại.","kết hợp giữa đấu tranh quân sự với đấu tranh ngoại giao."], ans:2 },
+  { q:"Nội dung nào sau đây phản ánh đúng những đóng góp của Nguyễn Ái Quốc đối với cách mạng Việt Nam trong giai đoạn 1911-1930?", opts:["Hoàn chỉnh điều kiện cho sự bùng nổ của cách mạng giải phóng dân tộc.","Chuyển hướng cách mạng, đặt nhiệm vụ giải phóng dân tộc lên hàng đầu.","Chuẩn bị những điều kiện cần thiết về tư tưởng, tổ chức để thành lập Đảng.","Tranh thủ ủng hộ, công nhận của Liên Xô đối với Đảng Cộng sản Việt Nam."], ans:2 }
+];
+
+// ═══════════════════════════════════════════════════════
+//  DATA – PHẦN II
+// ═══════════════════════════════════════════════════════
+const PART2 = [
+  {
+    intro: `<strong>Câu 1:</strong> Cho những thông tin trong bảng sau đây:`,
+    table: [
+      { col1:"I. Thời gian", col2:"II. Nội dung", isHeader:true },
+      { col1:"Năm 1960", col2:"Phong trào Đồng khởi nổ ra và thắng lợi." },
+      { col1:"Năm 1963", col2:"Chiến thắng Ấp Bắc." },
+      { col1:"Giữa năm 1964", col2:"Chiến thắng Bình Giã." },
+      { col1:"Cuối năm 1964", col2:"Chiến thắng An Lão" },
+      { col1:"Năm 1965", col2:"Chiến thắng Đồng Xoài." }
+    ],
+    items:[
+      { label:"a", text:"Tư liệu đề cập đến những thắng lợi của quân dân miền Nam Việt Nam trong chiến đấu chống chiến tranh cục bộ của Mỹ.", ans:false },
+      { label:"b", text:"Phong trào Đồng khởi nổ ra và giành thắng lợi đã đưa cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công.", ans:true },
+      { label:"c", text:"Chiến thắng Ấp Bắc đã chứng minh quân dân miền Nam đủ sức đánh bại kế hoạch chiến tranh xâm lược kiểu mới của Mỹ.", ans:true },
+      { label:"d", text:"Với những chiến thắng trên tư liệu, Mỹ phải ngồi vào bàn đàm phán, chấm dứt chiến tranh và rút quân khỏi miền Nam.", ans:false }
+    ]
+  },
+  {
+    intro: `<strong>Câu 2:</strong> Cho đoạn tư liệu sau đây:`,
+    passage: `"Vào ngày 12-3-1947, Tổng thống Tơ-ru-man đã đọc một bài diễn văn tại lưỡng viện Quốc hội Mỹ, cho rằng Hy Lạp và Thổ Nhĩ Kỳ nếu bị rơi vào khối xã hội chủ nghĩa, thì cả Trung Đông cũng sẽ rơi theo... sẽ làm cho cả Tây Âu bị ảnh hưởng. Do vậy, ông thuyết phục Quốc hội Mỹ chi viện kinh tế và quân sự cho Hy Lạp và Thổ Nhĩ Kỳ với số tiền 400 triệu đô la. Lí luận này về sau được gọi là "Học thuyết Tơ-ru-man"."`,
+    source: `(Vương Kính Chi, Lược sử nước Mỹ (Phong Đảo dịch), \nNXB Thành phố Hồ Chí Minh, Thành phố Hồ Chí Minh, 2000, tr.145)`,
+    items:[
+      { label:"a", text:"Tư liệu đề cập đến sự kiện đặt khuôn khổ cho sự hình thành trật tự thế giới mới sau Chiến tranh thế giới thứ hai.", ans:false },
+      { label:"b", text:"Với học thuyết Tơ ru man, Mỹ đã chính thức phát động cuộc Chiến tranh lạnh chống Liên Xô và Đông Âu.", ans:true },
+      { label:"c", text:"Sự xuất hiện của Chiến tranh lạnh chứng tỏ mối quan hệ đồng minh giữa Liên Xô và Mỹ đã hoàn toàn tan vỡ.", ans:true },
+      { label:"d", text:"Chiến tranh lạnh xuất hiện đã đưa thế giới bước vào thời kỳ khép kín, đối đầu giữa hai hệ thống xã hội đối lập.", ans:false }
+    ]
+  },
+  {
+    intro: `<strong>Câu 3:</strong> Cho đoạn tư liệu sau đây:`,
+    passage: `"Đường lối đối ngoại "độc lập, tự chủ, hòa bình, hữu nghị, hợp tác và phát triển, đa phương hóa, đa dạng hóa quan hệ đối ngoại"; "là bạn, là đối tác tin cậy và là thành viên tích cực, có trách nhiệm trong cộng đồng quốc tế"; kiên định về nguyên tắc, mục tiêu, linh hoạt, khôn khéo về sách lược được thực hiện nhất quán, đồng bộ, hiệu quả; đồng thời, phối hợp chặt chẽ, nhịp nhàng giữa đối ngoại đảng, ngoại giao nhà nước và đối ngoại nhân dân"."`,
+    source: `(Đảng Cộng sản Việt Nam, Văn kiện Đại hội đại biểu toàn quốc lần thứ XIII, \nNxb. Chính trị quốc gia Sự thật, tr.161).`,
+    items:[
+      { label:"a", text:"Tư liệu đề cập chính sách ngoại giao của Việt Nam trong cuộc kháng chiến chống Mỹ cứu nước.", ans:false },
+      { label:"b", text:"Nền tảng cơ bản trong chính sách đối ngoại của Việt Nam là đảm bảo \"độc lập, tự chủ, hòa bình\".", ans:true },
+      { label:"c", text:"Kiên định về nguyên tắc, mềm dẻo về chiến lược là chính sách ngoại giao của Việt Nam hiện nay.", ans:false },
+      { label:"d", text:"Ngoại giao Việt Nam ngày nay đã kế thừa và phát huy đường lối ngoại giao trong kháng chiến.", ans:true }
+    ]
+  },
+  {
+    intro: `<strong>Câu 4:</strong> Cho đoạn tư liệu sau đây:`,
+    passage: `"Phát triển toàn diện, đồng bộ các lĩnh vực văn hoá, bảo đảm vừa phát huy những giá trị tốt đẹp của dân tộc, vừa tiếp thu những tinh hoa văn hoá nhân loại, tạo động lực phát triển kinh tế – xã hội và hội nhập quốc tế... Nâng cao vai trò của văn hoá, nghệ thuật trong việc bồi dưỡng tâm hồn, nhân cách của con người Việt Nam, nhất là trong thế hệ trẻ. Bảo đảm quyền hưởng thụ, tự do sáng tạo trong hoạt động văn hóa, nghệ thuật của mỗi người dân và cộng đồng. Hoàn thiện các cơ chế, chính sách phát triển công nghiệp văn hoá; phát triển những sản phẩm, loại hình văn hoá độc đáo, sáng tạo có sức lan toả để quảng bá, giới thiệu ra thế giới"."`,
+    source: `(Đảng Cộng sản Việt Nam, Văn kiện Đại hội đại biểu toàn quốc lần thứ XIII, Tập I, \nNXB Chính trị quốc gia Sự thật, Hà Nội, 2021, tr.143)`,
+    items:[
+      { label:"a", text:"Tư liệu đề cập đến quan điểm đối mới văn hóa của Đảng Cộng sản Việt Nam trong giai đoạn đổi mới đất nước.", ans:true },
+      { label:"b", text:"Phát triển văn hóa được Đảng Cộng sản Việt Nam xác định là trọng tâm của công cuộc đổi mới đất nước.", ans:false },
+      { label:"c", text:"Quan điểm đổi mới văn hóa của Đảng đã phát huy, kế thừa tư tưởng Hồ Chí Minh về phát triển văn hóa dân tộc.", ans:true },
+      { label:"d", text:"Để phát triển văn hóa, Đảng và Nhà nước cần có chính sách, cơ chế phù hợp, ưu tiên du nhập văn hóa ngoại lai.", ans:false }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+const LETTERS = ['A','B','C','D'];
+let submitted = false;
+let timerInterval = null;
+let totalSeconds = 45 * 60;
+let p1State = {}; // {displayIdx: {origIdx, optOrder, chosen(null|dispOpt), chosenOrigOpt}}
+let p2State = {}; // {"qi_label": null|true|false}
+
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+// ═══════════════════════════════════════════════════════
+//  BUILD PART 1
+// ═══════════════════════════════════════════════════════
+function buildPart1(){
+  const order = shuffle([...Array(PART1.length).keys()]);
+  p1State = {};
+  const c = document.getElementById('part1-container');
+  c.innerHTML = '';
+  order.forEach((origIdx, displayIdx) => {
+    const q = PART1[origIdx];
+    const optOrder = shuffle([0,1,2,3]);
+    p1State[displayIdx] = { origIdx, optOrder, chosen:null, chosenOrigOpt:null };
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = `p1q${displayIdx}`;
+    let optsHTML = '';
+    optOrder.forEach((origOpt, dispOpt) => {
+      optsHTML += `<label class="choice-label" id="cl_${displayIdx}_${dispOpt}" onclick="selP1(${displayIdx},${dispOpt},${origOpt})">
+        <input type="radio" name="p1q${displayIdx}">
+        <span class="choice-letter">${LETTERS[dispOpt]}</span>
+        <span>${q.opts[origOpt]}</span>
+      </label>`;
+    });
+    block.innerHTML = `
+      <div class="question-text"><span class="qnum">Câu ${displayIdx+1}.</span> ${q.q}</div>
+      <div class="choices">${optsHTML}</div>
+      <div class="q-status"><div class="q-dot" id="dot${displayIdx}"></div><span id="dottxt${displayIdx}">Chưa trả lời</span></div>
+      <div class="answer-reveal" id="rev${displayIdx}"></div>`;
+    c.appendChild(block);
+  });
+}
+
+function selP1(di, dispOpt, origOpt){
+  if(submitted) return;
+  p1State[di].chosen = dispOpt;
+  p1State[di].chosenOrigOpt = origOpt;
+  for(let i=0;i<4;i++){ const el=document.getElementById(`cl_${di}_${i}`); if(el) el.classList.remove('selected'); }
+  document.getElementById(`cl_${di}_${dispOpt}`).classList.add('selected');
+  document.getElementById(`dot${di}`).classList.add('done');
+  document.getElementById(`dottxt${di}`).textContent = `Đã chọn: ${LETTERS[dispOpt]}`;
+  document.getElementById(`p1q${di}`).classList.add('answered');
+  updateCount();
+}
+
+// ═══════════════════════════════════════════════════════
+//  BUILD PART 2
+// ═══════════════════════════════════════════════════════
+function buildPart2(){
+  p2State = {};
+  const c = document.getElementById('part2-container');
+  c.innerHTML = '';
+  PART2.forEach((qdata, qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.id = `p2q${qi}`;
+    let html = `<div class="question-text">${qdata.intro}</div>`;
+
+    if(qdata.table){
+      html += `<table class="info-table">`;
+      qdata.table.forEach((row, ri) => {
+        if(row.isHeader){
+          html += `<tr><th>${row.col1}</th><th>${row.col2}</th></tr>`;
+        } else {
+          html += `<tr><td>${row.col1}</td><td>${row.col2}</td></tr>`;
+        }
+      });
+      html += `</table>`;
+    }
+
+    if(qdata.passage){
+      html += `<div class="passage-block">${qdata.passage}<div class="passage-source">${qdata.source}</div></div>`;
+    }
+
+    html += `<div class="tf-grid">`;
+    qdata.items.forEach(item => {
+      const key = `${qi}_${item.label}`;
+      p2State[key] = null;
+      html += `
+        <div class="tf-row" id="tfrow_${key}">
+          <span class="tf-label">${item.label})</span>
+          <span class="tf-text">${item.text}</span>
+          <div class="tf-buttons">
+            <button class="tf-btn" id="tfT_${key}" onclick="selTF(${qi},'${item.label}',true)">Đúng</button>
+            <button class="tf-btn" id="tfF_${key}" onclick="selTF(${qi},'${item.label}',false)">Sai</button>
+          </div>
+        </div>
+        <div class="tf-reveal" id="tfrev_${key}"></div>`;
+    });
+    html += `</div>`;
+    block.innerHTML = html;
+    c.appendChild(block);
+  });
+}
+
+function selTF(qi, label, val){
+  if(submitted) return;
+  const key = `${qi}_${label}`;
+  p2State[key] = val;
+  const btnT = document.getElementById(`tfT_${key}`);
+  const btnF = document.getElementById(`tfF_${key}`);
+  btnT.classList.remove('sel-T','sel-F');
+  btnF.classList.remove('sel-T','sel-F');
+  if(val) btnT.classList.add('sel-T'); else btnF.classList.add('sel-F');
+  updateCount();
+}
+
+function updateCount(){
+  let n = 0;
+  Object.values(p1State).forEach(s => { if(s.chosen!==null) n++; });
+  Object.values(p2State).forEach(v => { if(v!==null) n++; });
+  document.getElementById('answered-count').textContent = n;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════
+function startTimer(){
+  const disp = document.getElementById('timer-display');
+  const bar = document.getElementById('timer-progress');
+  const total = totalSeconds;
+  timerInterval = setInterval(() => {
+    totalSeconds--;
+    if(totalSeconds < 0){ totalSeconds=0; clearInterval(timerInterval); doSubmit(); return; }
+    const m = Math.floor(totalSeconds/60), s = totalSeconds%60;
+    disp.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    bar.style.width = `${(totalSeconds/total)*100}%`;
+    if(totalSeconds <= 300) disp.classList.add('warning');
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════════════════
+//  SUBMIT FLOW
+// ═══════════════════════════════════════════════════════
+function handleSubmitClick(){
+  if(submitted) return;
+  let unanswered = 0;
+  Object.values(p1State).forEach(s => { if(s.chosen===null) unanswered++; });
+  const p2Total = PART2.reduce((s,q)=>s+q.items.length, 0);
+  const p2Done = Object.values(p2State).filter(v=>v!==null).length;
+  unanswered += (p2Total - p2Done);
+  const msg = unanswered===0
+    ? 'Bạn đã hoàn thành tất cả các câu. Xác nhận nộp bài?'
+    : `Còn <strong>${unanswered}</strong> câu/ý chưa được trả lời. Bạn có muốn nộp bài không?`;
+  document.getElementById('modal-msg').innerHTML = msg;
+  document.getElementById('confirm-modal').classList.add('show');
+}
+
+function confirmSubmit(){ closeModal(); doSubmit(); }
+function closeModal(){ document.getElementById('confirm-modal').classList.remove('show'); }
+
+function doSubmit(){
+  if(submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+
+  let p1Correct = 0;
+  let p2Score = 0;
+  const scoreMap = [0, 0.1, 0.25, 0.5, 1.0];
+
+  // ── Review Part 1 ──
+  Object.entries(p1State).forEach(([di, state]) => {
+    di = parseInt(di);
+    const q = PART1[state.origIdx];
+    const correctDispOpt = state.optOrder.indexOf(q.ans);
+    const rev = document.getElementById(`rev${di}`);
+    rev.style.display = 'block';
+
+    if(state.chosen === null){
+      const cEl = document.getElementById(`cl_${di}_${correctDispOpt}`);
+      if(cEl) cEl.classList.add('show-correct');
+      rev.className = 'answer-reveal fail';
+      rev.innerHTML = `❌ Chưa trả lời. Đáp án đúng: <strong>${LETTERS[correctDispOpt]}. ${q.opts[q.ans]}</strong>`;
+    } else if(state.chosen === correctDispOpt){
+      p1Correct++;
+      document.getElementById(`cl_${di}_${state.chosen}`).classList.add('correct');
+      rev.className = 'answer-reveal';
+      rev.innerHTML = `✅ Đúng! Đáp án: <strong>${LETTERS[correctDispOpt]}. ${q.opts[q.ans]}</strong>`;
+    } else {
+      document.getElementById(`cl_${di}_${state.chosen}`).classList.add('wrong');
+      const cEl = document.getElementById(`cl_${di}_${correctDispOpt}`);
+      if(cEl) cEl.classList.add('show-correct');
+      rev.className = 'answer-reveal fail';
+      rev.innerHTML = `❌ Sai. Bạn chọn <strong>${LETTERS[state.chosen]}</strong>. Đáp án đúng: <strong>${LETTERS[correctDispOpt]}. ${q.opts[q.ans]}</strong>`;
+    }
+    for(let i=0;i<4;i++){ const el=document.getElementById(`cl_${di}_${i}`); if(el) el.style.cursor='default'; }
+  });
+
+  // ── Review Part 2 ──
+  PART2.forEach((qdata, qi) => {
+    let correct = 0;
+    qdata.items.forEach(item => {
+      const key = `${qi}_${item.label}`;
+      const given = p2State[key];
+      const ans = item.ans;
+      const btnT = document.getElementById(`tfT_${key}`);
+      const btnF = document.getElementById(`tfF_${key}`);
+      const revEl = document.getElementById(`tfrev_${key}`);
+      if(btnT) btnT.style.cursor='default';
+      if(btnF) btnF.style.cursor='default';
+      const correctBtnId = ans ? 'T' : 'F';
+      const correctBtn = document.getElementById(`tf${correctBtnId}_${key}`);
+
+      if(given === null){
+        if(correctBtn) correctBtn.classList.add(`ok-${correctBtnId}`);
+        revEl.className = `tf-reveal fail`;
+        revEl.style.display = 'block';
+        revEl.textContent = `❌ Chưa trả lời. Đáp án: ${ans?'Đúng':'Sai'}`;
+      } else if(given === ans){
+        correct++;
+        const chosenBtnId = given ? 'T' : 'F';
+        const chosenBtn = document.getElementById(`tf${chosenBtnId}_${key}`);
+        if(chosenBtn){ chosenBtn.classList.remove('sel-T','sel-F'); chosenBtn.classList.add(`ok-${chosenBtnId}`); }
+        revEl.className = `tf-reveal ok`;
+        revEl.style.display = 'block';
+        revEl.textContent = `✅ Đúng! Đáp án: ${ans?'Đúng':'Sai'}`;
+      } else {
+        const chosenBtnId = given ? 'T' : 'F';
+        const chosenBtn = document.getElementById(`tf${chosenBtnId}_${key}`);
+        if(chosenBtn){ chosenBtn.classList.remove('sel-T','sel-F'); chosenBtn.classList.add(`err-${chosenBtnId}`); }
+        if(correctBtn) correctBtn.classList.add(`ok-${correctBtnId}`);
+        revEl.className = `tf-reveal fail`;
+        revEl.style.display = 'block';
+        revEl.textContent = `❌ Sai. Bạn chọn: ${given?'Đúng':'Sai'}. Đáp án: ${ans?'Đúng':'Sai'}`;
+      }
+    });
+    p2Score += scoreMap[correct];
+  });
+
+  // ── Score display ──
+  const p1Score = p1Correct * 0.25;
+  const total = p1Score + p2Score;
+  const pct = Math.round((total/10)*100);
+
+  document.getElementById('sc-p1').textContent = `${p1Correct}/24`;
+  document.getElementById('sc-p2').textContent = p2Score.toFixed(2);
+  document.getElementById('sc-total').textContent = total.toFixed(2);
+  document.getElementById('sc-pct').textContent = `${pct}%`;
+  setTimeout(()=>{ document.getElementById('grade-bar').style.width=`${pct}%`; }, 100);
+
+  const msg = document.getElementById('score-msg');
+  if(total >= 8){ msg.className='score-msg excellent'; msg.textContent='🏆 Xuất sắc! Bạn đã nắm vững kiến thức.'; }
+  else if(total >= 5){ msg.className='score-msg good'; msg.textContent='👍 Khá tốt! Cần ôn thêm một số nội dung.'; }
+  else { msg.className='score-msg average'; msg.textContent='📚 Cần cố gắng thêm. Hãy xem lại các câu sai.'; }
+
+  document.getElementById('score-panel').style.display = 'block';
+  document.getElementById('btn-submit').style.display = 'none';
+  document.getElementById('btn-retry').style.display = 'inline-block';
+  document.getElementById('score-panel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ═══════════════════════════════════════════════════════
+//  RETRY
+// ═══════════════════════════════════════════════════════
+function retryExam(){
+  submitted = false;
+  totalSeconds = 45*60;
+  clearInterval(timerInterval);
+  const disp = document.getElementById('timer-display');
+  disp.textContent = '45:00';
+  disp.classList.remove('warning');
+  document.getElementById('timer-progress').style.width = '100%';
+  document.getElementById('answered-count').textContent = '0';
+  document.getElementById('score-panel').style.display = 'none';
+  document.getElementById('btn-submit').style.display = '';
+  document.getElementById('btn-retry').style.display = 'none';
+  buildPart1();
+  buildPart2();
+  startTimer();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════
+buildPart1();
+buildPart2();
+startTimer();
+</script>
+</body>
+</html>
